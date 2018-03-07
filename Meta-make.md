@@ -5,6 +5,7 @@ I'd like to propose three very simple verbs that might get us halfway towards th
 Input: A *drake* plan. Output: A named list (or a tibble with two columns, `target` and `payload`). Example of two equivalent plans:
 
 ```r
+# Proposed plan
 drake_plan(
   x = 1,
   y = 2,
@@ -15,6 +16,7 @@ drake_plan(
   results = meta_make(plan)
 )
 
+# Equivalent plan that works in the current implementation
 drake_plan(
   x = 1,
   y = 2,
@@ -33,11 +35,13 @@ The arguments to `meta_make()` can be targets, that's where it becomes really po
 Input: A named list (or a data frame with two columns, `target` (character) and payload). For each item/row, a target is created in the plan. Example of two equivalent plans:
 
 ```r
+# Proposed plan
 drake_plan(
   results = list(a = 1, b = 2, c = 3),
   unpack(results)
 )
 
+# Equivalent plan that works in the current implementation
 drake_plan(
   results = ...,
   a = { results; 1 },
@@ -52,7 +56,19 @@ The unpacking is a declarative operation, we don't (necessarily) need to materia
 
 ## pack
 
-Semantics identical to `tibble::lst()` (or maybe `tibble::lst() %>% tibble::enframe()`): Construct a list from a set of targets. The main difference is that this is a declarative operation that doesn't physically construct the list yet. It can be used to bundle targets together for use in a subsequent operation.
+Semantics identical to `tibble::lst()` (or maybe `tibble::lst() %>% tibble::enframe()`): Construct a list from a set of targets. The main difference is that this is a declarative operation that doesn't physically construct the list yet. It can be used to bundle targets together for use in a subsequent operation. Example of two equivalent plans:
+
+```r
+# Proposed plan
+drake_plan(
+  packed = pack(a, b, c)
+)
+
+# Equivalent plan that works in the current implementation
+drake_plan(
+  packed = tibble::lst(a, b, c)
+)
+```
 
 Essentially the opposite of `unpack()`.
 
@@ -61,12 +77,6 @@ Essentially the opposite of `unpack()`.
 We could do meta-make + unpack as a single operation, and not implement pack at all. I'm following the Unix philosophy here, because I feel that we can only gain by exposing these operations separately, if only for testing. From the separate verbs, we can provide a `flat_meta_make()` (meta-make + unpack) or even a pack + meta-make + unpack verb. These operations feel simple enough to be understood individually and in combination.
 
 These three verbs seem the simplest possible solution to me, maybe I'm missing a different decomposition into even simpler operations.
-
-## Towards a DSL?
-
-I'm not deeply in love with that proposal yet, because it's restricted to strings as names for objects/targets. Ideally I'd prefer arbitrary (multivariate) keys for targets, and a nested tibble as data structure. (Let's not discuss this in too much detail for now.) If we support two-column data frames (target + x) from the start, we might be able to support multivariate keys later; I'd prefer this over the named list approach.
-
-With multivariate keys, the focus of the DSL will be more efficient/elegant/straightforward ways to construct plans, which then are passed on to `meta_make()`.
 
 ## Challenges
 
@@ -78,3 +88,18 @@ With multivariate keys, the focus of the DSL will be more efficient/elegant/stra
 ## Implementation ideas
 
 The new verbs can be implemented in a similar way to *dbplyr*: When executed, they return a lightweight data structure that contains all the information necessary to assemble the result. (In *dbplyr*, `tbl %>% select(a, b) %>% filter(a > 5)` creates an object that has a `sql_render()` method which composes the corresponding SQL, and only calling `collect()` will actually run the query.) This means that the objects returned by `meta_make()` et al. can just be serialized without special treatment.
+
+
+## Named lists vs. tibbles
+
+The examples above use named lists for illustration. This means that names for objects/targets must be strings (just like in the current implementation, so not a restriction).
+
+Ideally I'd prefer arbitrary (multivariate) keys to describe targets, and a nested tibble as data structure. (Let's not discuss this in too much detail for now.) If we support two-column data frames (target + x) from the start, we might be able to support multivariate keys later; I'd prefer this over the named list approach.
+
+Alternatively, we might want to stick with named lists and provide seamless support for the `enframe()` and `deframe()` verbs that convert a named list to a two-column tibble and vice versa.
+
+## Towards a DSL?
+
+With a data-frame-based approach and multivariate keys, the focus of the DSL will be more efficient/elegant/straightforward ways to construct plans, which then are passed on to `meta_make()`.
+
+On the other hand, restricting target names to simple strings may be enough if our DSL adds multivariate keys on top of that. Again, let's postpone discussion on that detail.
