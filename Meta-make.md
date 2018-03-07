@@ -92,7 +92,9 @@ drake::readd(results)
 #> [1] 3
 ```
 
-Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).The arguments to `unpack()` can be targets, that's where it becomes really powerful. This is related to #283 (multi-file output; and the equivalent for R objects), but I don't think #283 is a prerequisite. If `unpack()` is called with an up to date target and unchanged code, all resulting targets (from the last run) remain up to date too.
+> Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).
+
+The arguments to `unpack()` can be targets, that's where it becomes really powerful. This is related to #283 (multi-file output; and the equivalent for R objects), but I don't think #283 is a prerequisite. If `unpack()` is called with an up to date target and unchanged code, all resulting targets (from the last run) remain up to date too.
 
 The unpacking is a declarative operation, we don't (necessarily) need to materialize all targets. In particular, if the target is the result of a previous call to `meta_make()`, the results are already unpacked.
 
