@@ -2,7 +2,7 @@ I'd like to propose three very simple verbs that might get us halfway towards th
 
 ## meta-make
 
-Input: A *drake* plan. Output: A named list (or a tibble with two columns, `target` and `payload`). Example of two equivalent plans:
+Input: A *drake* plan. Output: A named list. Example of two equivalent plans:
 
 ```r
 # Proposed plan
@@ -32,7 +32,7 @@ The arguments to `meta_make()` can be targets, that's where it becomes really po
 
 ## unpack
 
-Input: A named list (or a data frame with two columns, `target` (character) and payload). For each item/row, a target is created in the plan. Example of two equivalent plans:
+Input: A named list. For each item/row, a target is created in the plan. Example of two equivalent plans:
 
 ```r
 # Proposed plan
@@ -56,7 +56,7 @@ The unpacking is a declarative operation, we don't (necessarily) need to materia
 
 ## pack
 
-Semantics identical to `tibble::lst()` (or maybe `tibble::lst() %>% tibble::enframe()`): Construct a list from a set of targets. The main difference is that this is a declarative operation that doesn't physically construct the list yet. It can be used to bundle targets together for use in a subsequent operation. Example of two equivalent plans:
+Semantics identical to `tibble::lst()`: Construct a list from a set of targets. The main difference is that this is a declarative operation that doesn't physically construct the list yet. It can be used to bundle targets together for use in a subsequent operation. Example of two equivalent plans:
 
 ```r
 # Proposed plan
