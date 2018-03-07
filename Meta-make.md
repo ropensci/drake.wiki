@@ -61,12 +61,16 @@ Semantics identical to `tibble::lst()` (or maybe `tibble::lst() %>% tibble::enfr
 ```r
 # Proposed plan
 drake_plan(
-  packed = pack(a, b, c)
+  a = 1,
+  b = 2,
+  packed = pack(a, b)
 )
 
 # Equivalent plan that works in the current implementation
 drake_plan(
-  packed = tibble::lst(a, b, c)
+  a = 1,
+  b = 2,
+  packed = tibble::lst(a, b)
 )
 ```
 
