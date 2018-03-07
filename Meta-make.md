@@ -7,42 +7,31 @@ Input: A *drake* plan. Output: A named list. Example of two equivalent plans:
 ``` r
 # Proposed plan
 plan <- drake::drake_plan(
-  x = 1,
-  y = 2,
-  meta_plan = drake_plan(
-    a = x,
-    b = y
-  ),
-  results = meta_make(meta_plan)
+  results = list(a = 1, b = 2, c = 3),
+  unpack(results)
 )
 
 # Equivalent plan that works in the current implementation
 plan <- drake::drake_plan(
-  x = 1,
-  y = 2,
-  meta_plan = NULL,
-  results = { meta_plan; list(
-    a = x,
-    b = y
-  )}
+  results = list(a = 1, b = 2, c = 3),
+  a = results$a,
+  b = results$b,
+  c = results$c
 )
 
 drake::make(plan)
-#> cache /tmp/RtmpArc3UM/.drake
+#> cache /tmp/RtmpXuZp78/.drake
 #> connect 1 import: plan
-#> connect 4 targets: x, y, meta_plan, results
+#> connect 4 targets: results, a, b, c
 #> check 1 item: list
-#> check 3 items: meta_plan, x, y
-#> target meta_plan
 #> check 1 item: results
-#> load 2 items: x, y
 #> target results
-drake::readd(results)
-#> cache /tmp/RtmpArc3UM/.drake
-#> $a
-#> [1] 1
-#> 
-#> $b
+#> check 3 items: a, b, c
+#> target a
+#> target b
+#> target c
+drake::readd(b)
+#> cache /tmp/RtmpXuZp78/.drake
 #> [1] 2
 ```
 
