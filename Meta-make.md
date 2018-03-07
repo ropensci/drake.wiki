@@ -54,23 +54,45 @@ The argument to `meta_make()` can be a target, that's where it becomes really po
 
 Input: A named list. For each element, a target is created in the plan. Example of two equivalent plans:
 
-```r
+``` r
 # Proposed plan
-drake_plan(
+plan <- drake::drake_plan(
   results = list(a = 1, b = 2, c = 3),
   unpack(results)
 )
 
 # Equivalent plan that works in the current implementation
-drake_plan(
+plan <- drake::drake_plan(
   results = list(a = 1, b = 2, c = 3),
   a = results$a,
   b = results$b,
   c = results$c
 )
+
+drake::make(plan)
+#> cache /tmp/RtmpySGXuc/.drake
+#> connect 1 import: plan
+#> connect 4 targets: results, a, b, c
+#> check 1 item: list
+#> check 1 item: results
+#> target results
+#> check 3 items: a, b, c
+#> target a
+#> target b
+#> target c
+drake::readd(results)
+#> cache /tmp/RtmpySGXuc/.drake
+#> $a
+#> [1] 1
+#> 
+#> $b
+#> [1] 2
+#> 
+#> $c
+#> [1] 3
 ```
 
-The arguments to `unpack()` can be targets, that's where it becomes really powerful. This is related to #283 (multi-file output; and the equivalent for R objects), but I don't think #283 is a prerequisite. If `unpack()` is called with an up to date target and unchanged code, all resulting targets (from the last run) remain up to date too.
+Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).The arguments to `unpack()` can be targets, that's where it becomes really powerful. This is related to #283 (multi-file output; and the equivalent for R objects), but I don't think #283 is a prerequisite. If `unpack()` is called with an up to date target and unchanged code, all resulting targets (from the last run) remain up to date too.
 
 The unpacking is a declarative operation, we don't (necessarily) need to materialize all targets. In particular, if the target is the result of a previous call to `meta_make()`, the results are already unpacked.
 
