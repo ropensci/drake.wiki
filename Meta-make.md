@@ -98,6 +98,7 @@ plan <- drake::drake_plan(
   b = 2,
   packed = tibble::lst(a, b)
 )
+
 drake::make(plan)
 #> cache /tmp/Rtmp6mdjtc/.drake
 #> connect 1 import: plan
