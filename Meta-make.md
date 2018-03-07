@@ -28,7 +28,7 @@ drake_plan(
 )
 ```
 
-The arguments to `meta_make()` can be targets, that's where it becomes really powerful. If `meta_make()` is called with an up to date target and unchanged code, the results remain up to date too.
+The argument to `meta_make()` can be a target, that's where it becomes really powerful. If `meta_make()` is called with an up to date target and unchanged code, the results remain up to date too.
 
 ## unpack
 
