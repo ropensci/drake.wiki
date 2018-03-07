@@ -4,29 +4,49 @@ I'd like to propose three very simple verbs that might get us halfway towards th
 
 Input: A *drake* plan. Output: A named list. Example of two equivalent plans:
 
-```r
+``` r
 # Proposed plan
-drake_plan(
+plan <- drake::drake_plan(
   x = 1,
   y = 2,
-  plan = drake_plan(
+  meta_plan = drake_plan(
     a = x,
     b = y
   ),
-  results = meta_make(plan)
+  results = meta_make(meta_plan)
 )
 
 # Equivalent plan that works in the current implementation
-drake_plan(
+plan <- drake::drake_plan(
   x = 1,
   y = 2,
-  plan = ...,
-  results = { plan; list(
+  meta_plan = NULL,
+  results = { meta_plan; list(
     a = x,
     b = y
   )}
 )
+
+drake::make(plan)
+#> cache /tmp/RtmpArc3UM/.drake
+#> connect 1 import: plan
+#> connect 4 targets: x, y, meta_plan, results
+#> check 1 item: list
+#> check 3 items: meta_plan, x, y
+#> target meta_plan
+#> check 1 item: results
+#> load 2 items: x, y
+#> target results
+drake::readd(results)
+#> cache /tmp/RtmpArc3UM/.drake
+#> $a
+#> [1] 1
+#> 
+#> $b
+#> [1] 2
 ```
+
+> Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).
 
 The argument to `meta_make()` can be a target, that's where it becomes really powerful. If `meta_make()` is called with an up to date target and unchanged code, the results remain up to date too.
 
