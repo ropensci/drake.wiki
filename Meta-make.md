@@ -32,7 +32,7 @@ The argument to `meta_make()` can be a target, that's where it becomes really po
 
 ## unpack
 
-Input: A named list. For each item/row, a target is created in the plan. Example of two equivalent plans:
+Input: A named list. For each element, a target is created in the plan. Example of two equivalent plans:
 
 ```r
 # Proposed plan
