@@ -59,15 +59,18 @@ plan <- drake::drake_plan(
 )
 
 drake::make(plan)
-#> cache /tmp/RtmpySGXuc/.drake
+#> cache /tmp/RtmpriGbJu/.drake
 #> connect 1 import: plan
 #> connect 4 targets: results, a, b, c
 #> check 1 item: list
 #> check 1 item: results
+#> target results
 #> check 3 items: a, b, c
-#> All targets are already up to date.
+#> target a
+#> target b
+#> target c
 drake::readd(b)
-#> cache /tmp/RtmpySGXuc/.drake
+#> cache /tmp/RtmpriGbJu/.drake
 #> [1] 2
 ```
 
