@@ -43,10 +43,10 @@ drake_plan(
 
 # Equivalent plan that works in the current implementation
 drake_plan(
-  results = ...,
-  a = { results; 1 },
-  b = { results; 2 },
-  c = { results; 3 },
+  results = list(a = 1, b = 2, c = 3),
+  a = results$a,
+  b = results$b,
+  c = results$c
 )
 ```
 
