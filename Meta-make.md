@@ -84,21 +84,40 @@ The unpacking is a declarative operation, we don't (necessarily) need to materia
 
 Semantics identical to `tibble::lst()`: Construct a list from a set of targets. The main difference is that this is a declarative operation that doesn't physically construct the list yet. It can be used to bundle targets together for use in a subsequent operation. Example of two equivalent plans:
 
-```r
+``` r
 # Proposed plan
-drake_plan(
+plan <- drake::drake_plan(
   a = 1,
   b = 2,
   packed = pack(a, b)
 )
 
 # Equivalent plan that works in the current implementation
-drake_plan(
+plan <- drake::drake_plan(
   a = 1,
   b = 2,
   packed = tibble::lst(a, b)
 )
+drake::make(plan)
+#> cache /tmp/Rtmp6mdjtc/.drake
+#> connect 1 import: plan
+#> connect 3 targets: a, b, packed
+#> check 1 item: tibble::lst
+#> check 2 items: a, b
+#> target a
+#> target b
+#> check 1 item: packed
+#> target packed
+drake::readd(packed)
+#> cache /tmp/Rtmp6mdjtc/.drake
+#> $a
+#> [1] 1
+#> 
+#> $b
+#> [1] 2
 ```
+
+> Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).
 
 Essentially the opposite of `unpack()`.
 
