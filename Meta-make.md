@@ -75,21 +75,11 @@ drake::make(plan)
 #> connect 4 targets: results, a, b, c
 #> check 1 item: list
 #> check 1 item: results
-#> target results
 #> check 3 items: a, b, c
-#> target a
-#> target b
-#> target c
-drake::readd(results)
+#> All targets are already up to date.
+drake::readd(b)
 #> cache /tmp/RtmpySGXuc/.drake
-#> $a
-#> [1] 1
-#> 
-#> $b
 #> [1] 2
-#> 
-#> $c
-#> [1] 3
 ```
 
 > Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).
