@@ -65,7 +65,7 @@ plan <- drake::drake_plan(
 )
 
 drake::make(plan)
-#> target result
+#> target results
 #> target a
 #> target b
 #> target c
