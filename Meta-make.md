@@ -28,14 +28,7 @@ plan <- drake::drake_plan(
 )
 
 drake::make(plan)
-#> cache /tmp/RtmpArc3UM/.drake
-#> connect 1 import: plan
-#> connect 4 targets: x, y, meta_plan, results
-#> check 1 item: list
-#> check 3 items: meta_plan, x, y
 #> target meta_plan
-#> check 1 item: results
-#> load 2 items: x, y
 #> target results
 drake::readd(results)
 #> cache /tmp/RtmpArc3UM/.drake
@@ -49,6 +42,8 @@ drake::readd(results)
 > Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).
 
 The argument to `meta_make()` can be a target, that's where it becomes really powerful. If `meta_make()` is called with an up to date target and unchanged code, the results remain up to date too.
+
+Subtle difference: The list returned by `meta_make()` is just a list of pointers, not a list of objects. Therefore, calling `loadd()` or `readd()` on such a target won't load all results into memory. See below for an implementation sketch.
 
 ## unpack
 
@@ -70,13 +65,7 @@ plan <- drake::drake_plan(
 )
 
 drake::make(plan)
-#> cache /tmp/RtmpriGbJu/.drake
-#> connect 1 import: plan
-#> connect 4 targets: results, a, b, c
-#> check 1 item: list
-#> check 1 item: results
-#> target results
-#> check 3 items: a, b, c
+#> target result
 #> target a
 #> target b
 #> target c
@@ -111,14 +100,8 @@ plan <- drake::drake_plan(
 )
 
 drake::make(plan)
-#> cache /tmp/Rtmp6mdjtc/.drake
-#> connect 1 import: plan
-#> connect 3 targets: a, b, packed
-#> check 1 item: tibble::lst
-#> check 2 items: a, b
 #> target a
 #> target b
-#> check 1 item: packed
 #> target packed
 drake::readd(packed)
 #> cache /tmp/Rtmp6mdjtc/.drake
@@ -132,6 +115,8 @@ drake::readd(packed)
 > Created on 2018-03-07 by the [reprex package](http://reprex.tidyverse.org) (v0.2.0).
 
 Essentially the opposite of `unpack()`.
+
+Like with `meta_make()`, a list of pointers is returned when calling `loadd()` or `readd()` for such a target. See below for implementation details.
 
 ## Why three verbs?
 
@@ -150,6 +135,22 @@ These three verbs seem the simplest possible solution to me, maybe I'm missing a
 
 The new verbs can be implemented in a similar way to *dbplyr*: When executed, they return a lightweight data structure that contains all the information necessary to assemble the result. (In *dbplyr*, `tbl %>% select(a, b) %>% filter(a > 5)` creates an object that has a `sql_render()` method which composes the corresponding SQL, and only calling `collect()` will actually run the query.) This means that the objects returned by `meta_make()` et al. can just be serialized without special treatment.
 
+
+## Implementation sketch
+
+The return value of the new verbs could be S3 objects of classes `"drake_meta_make"`, `"drake_unpack"` and `"drake_pack"`, respectively. When the scheduler sees that a command returned an object of these classes, appropriate action is taken:
+
+- For `"drake_meta_make"`, jobs are enqueued to the scheduler
+    - results will be stored in a separate *storr* namespace (one result per meta-target)
+    - the class will have `$` and `[[` methods overridden, its `.Names` attribute will correspond to the actual target names
+        - for now this assumes that all jobs can read from the storr
+    - `readd()` would just return the `"drake_meta_make"` object
+- For `"drake_unpack"`, targets are added to the plan, making sure that no duplicates are created
+    - the dependency graph is rewired to account for the new targets
+    - if `unpack()` is called on a `"drake_meta_make"` object, we avoid copies by creating pointers (S3 objects of yet another class, say, `"drake_pointer"`), which are handled specially in `loadd()` and `readd()`
+- For `"drake_pack"`, a list of `"drake_pointer"` objects is constructed and stored
+    - the class will also have `$` and `[[` methods overridden
+    - perhaps `"drake_meta_make"` can also be just a list of `"drake_pointer"` objects
 
 ## Named lists vs. tibbles
 
