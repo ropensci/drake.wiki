@@ -1,4 +1,4 @@
-I'd like to propose three very simple verbs that might get us halfway towards the goal of a DSL (#233). This proposal addresses the low-level technical part, which I think is required for any DSL.
+I'd like to propose three very simple verbs that might get us halfway towards the goal of a DSL (#233). This proposal addresses the low-level technical part, which I think is required for any DSL. This proposal is discussed in [#304](https://github.com/ropensci/drake/issues/304).
 
 ## meta-make
 
